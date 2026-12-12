@@ -1,10 +1,11 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createServer as createViteServer } from 'vite';
 
-const PORT = 3000;
+const parsedPort = Number(process.env.PORT);
+const PORT = Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 3000;
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');
 const STORE_FILE = path.resolve(DATA_DIR, 'arrangements.json');
@@ -83,15 +84,24 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 160;
 }
 
-function isValidDateString(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T12:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+function getAllowedBookingDates(now = new Date()): string[] {
+  const dates: string[] = [];
+  for (let offset = 1; offset <= 10; offset++) {
+    const d = new Date(now.getTime() + offset * 24 * 60 * 60 * 1000);
+    if (d.getUTCDay() === 0) continue; // Closed Sundays
+    dates.push(d.toISOString().slice(0, 10));
+  }
+  return dates;
 }
 
-function getDefaultDateString(): string {
-  const d = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-  return d.toISOString().slice(0, 10);
+function getDefaultDateString(now = new Date()): string {
+  const allowed = getAllowedBookingDates(now);
+  return allowed[0] ?? new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function isAllowedBookingDate(value: string, now = new Date()): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return getAllowedBookingDates(now).includes(value);
 }
 
 function generateReference(existing: Set<string>): string {
@@ -123,31 +133,69 @@ function toPublicArrangement(record: ArrangementRecord) {
 }
 
 function getUpcomingStudioAvailability(records: ArrangementRecord[], studio: StudioName) {
-  const days: Array<{ date: string; booked: number; capacity: number; available: number }> = [];
-  const today = new Date();
-  for (let offset = 1; offset <= 10; offset++) {
-    const d = new Date(today.getTime() + offset * 24 * 60 * 60 * 1000);
-    const dayOfWeek = d.getUTCDay();
-    if (dayOfWeek === 0) continue; // Closed Sundays
-    const dateStr = d.toISOString().slice(0, 10);
+  const allowedDates = getAllowedBookingDates();
+  return allowedDates.map((dateStr) => {
     const booked = records.filter(
       (r) => r.studio === studio && r.preferredDate === dateStr && r.status === 'Confirmed',
     ).length;
     const capacity = 4;
-    days.push({
+    return {
       date: dateStr,
       booked,
       capacity,
       available: Math.max(0, capacity - booked),
-    });
-  }
-  return days;
+    };
+  });
+}
+
+function createRateLimiter(options: { windowMs: number; maxRequests: number }) {
+  const hits = new Map<string, number[]>();
+  const { windowMs, maxRequests } = options;
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const windowStart = now - windowMs;
+
+    const existing = hits.get(key) ?? [];
+    const recent = existing.filter((ts) => ts > windowStart);
+
+    if (hits.size > 5000) {
+      for (const [k, list] of hits) {
+        if (list.length === 0 || list[list.length - 1] <= windowStart) {
+          hits.delete(k);
+        }
+      }
+    }
+
+    if (recent.length >= maxRequests) {
+      const oldest = recent[0];
+      const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({
+        error: 'Too many requests to arrangement services. Please wait before trying again.',
+      });
+      return;
+    }
+
+    recent.push(now);
+    hits.set(key, recent);
+    res.setHeader('X-RateLimit-Limit', String(maxRequests));
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, maxRequests - recent.length)));
+    next();
+  };
 }
 
 async function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '16kb' }));
+
+  const arrangementRateLimit = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 25,
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
@@ -177,7 +225,7 @@ async function createApp() {
     }
   });
 
-  app.post('/api/arrangements', async (req: Request, res: Response) => {
+  app.post('/api/arrangements', arrangementRateLimit, async (req: Request, res: Response) => {
     try {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -211,8 +259,11 @@ async function createApp() {
         res.status(400).json({ field: 'editionIndex', error: 'Select a valid paint edition.' });
         return;
       }
-      if (!isValidDateString(preferredDate)) {
-        res.status(400).json({ field: 'preferredDate', error: 'Select a valid preferred date.' });
+      if (!isAllowedBookingDate(preferredDate)) {
+        res.status(400).json({
+          field: 'preferredDate',
+          error: 'Select an available studio date (next 10 days, excluding today, past dates, and Sundays).',
+        });
         return;
       }
 
@@ -259,10 +310,11 @@ async function createApp() {
     }
   });
 
-  app.get('/api/arrangements/lookup', async (req: Request, res: Response) => {
+  app.post('/api/arrangements/lookup', arrangementRateLimit, async (req: Request, res: Response) => {
     try {
-      const ref = typeof req.query.ref === 'string' ? req.query.ref.trim().toUpperCase() : '';
-      const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const ref = typeof body.ref === 'string' ? body.ref.trim().toUpperCase() : '';
+      const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       if (!/^HM-[A-Z0-9]{6}$/.test(ref) || !isValidEmail(email)) {
         res.status(400).json({ error: 'Enter a valid reference code (HM-XXXXXX) and email address.' });
         return;
@@ -279,7 +331,7 @@ async function createApp() {
     }
   });
 
-  app.patch('/api/arrangements/:ref/reschedule', async (req: Request, res: Response) => {
+  app.patch('/api/arrangements/:ref/reschedule', arrangementRateLimit, async (req: Request, res: Response) => {
     try {
       const ref = String(req.params.ref || '').trim().toUpperCase();
       const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -291,8 +343,10 @@ async function createApp() {
         res.status(400).json({ error: 'Valid reference code and email are required.' });
         return;
       }
-      if (!isValidDateString(preferredDate)) {
-        res.status(400).json({ error: 'Select a valid preferred date.' });
+      if (!isAllowedBookingDate(preferredDate)) {
+        res.status(400).json({
+          error: 'Select an available studio date (next 10 days, excluding today, past dates, and Sundays).',
+        });
         return;
       }
       if (!STUDIOS.includes(studio as StudioName)) {
@@ -300,29 +354,38 @@ async function createApp() {
         return;
       }
 
-      const updated = await enqueueStoreMutation<ArrangementRecord | 'NOT_FOUND' | 'FULL'>(async (records) => {
-        const idx = records.findIndex((r) => r.ref === ref && r.email === email);
-        if (idx === -1) return { records, result: 'NOT_FOUND' as const };
-        const bookedCount = records.filter(
-          (r, i) => i !== idx && r.studio === studio && r.preferredDate === preferredDate && r.status === 'Confirmed',
-        ).length;
-        if (bookedCount >= 4) {
-          return { records, result: 'FULL' as const };
-        }
-        const next: ArrangementRecord = {
-          ...records[idx],
-          preferredDate,
-          studio: studio as StudioName,
-          status: 'Confirmed',
-          updatedAt: new Date().toISOString(),
-        };
-        const copy = records.slice();
-        copy[idx] = next;
-        return { records: copy, result: next };
-      });
+      const updated = await enqueueStoreMutation<ArrangementRecord | 'NOT_FOUND' | 'CANCELLED' | 'FULL'>(
+        async (records) => {
+          const idx = records.findIndex((r) => r.ref === ref && r.email === email);
+          if (idx === -1) return { records, result: 'NOT_FOUND' as const };
+          if (records[idx].status === 'Cancelled') {
+            return { records, result: 'CANCELLED' as const };
+          }
+          const bookedCount = records.filter(
+            (r, i) => i !== idx && r.studio === studio && r.preferredDate === preferredDate && r.status === 'Confirmed',
+          ).length;
+          if (bookedCount >= 4) {
+            return { records, result: 'FULL' as const };
+          }
+          const next: ArrangementRecord = {
+            ...records[idx],
+            preferredDate,
+            studio: studio as StudioName,
+            status: 'Confirmed',
+            updatedAt: new Date().toISOString(),
+          };
+          const copy = records.slice();
+          copy[idx] = next;
+          return { records: copy, result: next };
+        },
+      );
 
       if (updated === 'NOT_FOUND') {
         res.status(404).json({ error: 'No arrangement matched that reference code and email.' });
+        return;
+      }
+      if (updated === 'CANCELLED') {
+        res.status(409).json({ error: 'Cancelled arrangements cannot be rescheduled. Please create a new arrangement.' });
         return;
       }
       if (updated === 'FULL') {
@@ -335,7 +398,7 @@ async function createApp() {
     }
   });
 
-  app.patch('/api/arrangements/:ref/cancel', async (req: Request, res: Response) => {
+  app.patch('/api/arrangements/:ref/cancel', arrangementRateLimit, async (req: Request, res: Response) => {
     try {
       const ref = String(req.params.ref || '').trim().toUpperCase();
       const body = req.body && typeof req.body === 'object' ? req.body : {};

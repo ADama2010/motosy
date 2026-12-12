@@ -522,6 +522,12 @@ export function initMotoDetailPage(deps: MotoDetailDeps): MotoDetailController {
     onOpenContact(idx);
   });
 
+  document.getElementById('detail-hero-contact')?.addEventListener('click', () => {
+    const idx = currentIdx;
+    close(true);
+    onOpenContact(idx);
+  });
+
   document.getElementById('detail-bottom-specs')?.addEventListener('click', () => {
     const idx = currentIdx;
     close(true);

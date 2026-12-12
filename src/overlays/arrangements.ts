@@ -563,6 +563,9 @@ export function initOverlays(
     });
 
     const isCancelled = arr.status === 'Cancelled';
+    reschedStudio.disabled = isCancelled;
+    reschedDate.disabled = isCancelled;
+    reschedBtn.disabled = isCancelled;
     cancelArrBtn.disabled = isCancelled;
     cancelArrBtn.textContent = isCancelled ? 'Already Cancelled' : 'Cancel Arrangement';
     lookupResult.hidden = false;
@@ -578,9 +581,11 @@ export function initOverlays(
     const email = lookupEmail.value.trim().toLowerCase();
 
     try {
-      const res = await fetch(
-        `/api/arrangements/lookup?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(email)}`,
-      );
+      const res = await fetch('/api/arrangements/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref, email }),
+      });
       const data = (await res.json()) as { arrangement?: ArrangementDTO; error?: string };
       if (!res.ok || !data.arrangement) {
         lookupResult.hidden = true;

@@ -1,6 +1,6 @@
 {
   "name": "HalvenMotos",
-  "description": "HalvenMotos superbikes in four satin pearl paints: magenta satin, deep sapphire, cocoa copper and violet pearl.",
+  "description": "HalvenMotos curated motorcycle showcase featuring the 2025 Ducati Panigale V4 S, Yamaha MT-09 SP, Triumph Scrambler 1200 XE, and BMW R 1300 GS.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
