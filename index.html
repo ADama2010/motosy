@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HalvenMotos | Ride Out</title>
+  <meta name="description" content="HalvenMotos curated motorcycle showcase: 2025 Ducati Panigale V4 S, Yamaha MT-09 SP, Triumph Scrambler 1200 XE and BMW R 1300 GS." />
+  <meta property="og:title" content="HalvenMotos | Ride Out" />
+  <meta property="og:description" content="HalvenMotos curated motorcycle showcase: 2025 Ducati Panigale V4 S, Yamaha MT-09 SP, Triumph Scrambler 1200 XE and BMW R 1300 GS." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:," />
+  <link rel="preload" href="https://fonts.gstatic.com/s/albertsans/v4/i7dOIFdwYjGaAMFtZd_QA1ZbYFc.woff2" as="font" type="font/woff2" crossorigin />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <main class="hero pending" id="hero" aria-roledescription="carousel" aria-label="HalvenMotos paint colours">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+
+    <h1 class="word" id="word">
+      <span class="sr-only">Ride out</span>
+      <svg id="word-svg" aria-hidden="true" viewBox="0 0 1357 198.5" preserveAspectRatio="none" style="overflow:visible">
+        <text x="0" y="198.5" font-size="283">RIDE OUT</text>
+      </svg>
+    </h1>
+
+    <canvas class="bikes-canvas" id="bikes-canvas" aria-hidden="true"></canvas>
+    <div
+      class="drag-surface"
+      id="drag-surface"
+      tabindex="0"
+      role="button"
+      aria-label="Inspect current motorcycle details, scroll or drag to browse"
+    ></div>
+
+    <header class="nav" id="nav">
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-drawer">
+        <svg viewBox="0 0 12 10" fill="none" aria-hidden="true">
+          <path d="M0 1.2h12M0 5h12M0 8.8h12" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+      <p class="logo">HalvenMotos<sup>®</sup></p>
+      <button type="button" class="contact-btn" id="contact-btn" aria-controls="contact-page">Contact Now</button>
+    </header>
+
+    <button type="button" class="arrow-btn" id="prev-btn" aria-label="Previous colour">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M15 8H1.6M7 2.4 1.4 8 7 13.6" stroke="currentColor" stroke-width="1.7" />
+      </svg>
+    </button>
+
+    <button type="button" class="arrow-btn" id="next-btn" aria-label="Next colour">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M1 8h13.4M9 2.4 14.6 8 9 13.6" stroke="currentColor" stroke-width="1.7" />
+      </svg>
+    </button>
+
+    <section class="spec-panel" id="spec-panel" aria-labelledby="spec-title">
+      <div class="spec-head">
+        <h2 id="spec-title">Bike Spec Details</h2>
+        <button type="button" class="specs-btn" id="specs-btn" aria-controls="specs-page">View Full Specs</button>
+      </div>
+      <ul class="spec-list">
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 20.5S2 13.4 2 8.6a8 8 0 0 1 16 0c0 4.8-8 11.9-8 11.9z" />
+            <path d="M10 13.6s-4.2-2.2-4.2-5.2a4.2 4.2 0 0 1 8.4 0c0 3-4.2 5.2-4.2 5.2z" />
+            <circle cx="10" cy="8.5" r=".9" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Range (per tank)</dt>
+            <dd id="spec-range">270 km</dd>
+          </dl>
+        </li>
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 11.5V2.8a8.7 8.7 0 1 1-6.6 3z" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Top Speed</dt>
+            <dd id="spec-speed">299 km/h</dd>
+          </dl>
+        </li>
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.2 2h7.3l-2.4 6.6h5.2L6.8 20.4l2.1-7.8H3.3z" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Acceleration</dt>
+            <dd id="spec-accel">2.9 seconds</dd>
+          </dl>
+        </li>
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="11" r="2" />
+            <path d="M10 9C6 7 6.2 2.6 9.4 2.4c3.4-.2 3.5 4 .6 6.6zM12 11c2-4 6.4-3.8 6.6-.6.2 3.4-4 3.5-6.6.6zM10 13c4 2 3.8 6.4.6 6.6-3.4.2-3.5-4-.6-6.6zM8 11c-2 4-6.4 3.8-6.6.6C1.2 8.2 5.4 8.1 8 11z" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Cooling</dt>
+            <dd id="spec-cooling">Liquid</dd>
+          </dl>
+        </li>
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8.6 14.4-6-7.3 4.6-3.8 3.8 4.6 3.8-4.6 4.6 3.8-6 7.3M4.5 9.4l4.6-3.8M17.5 9.4l-4.6-3.8" />
+            <circle cx="11" cy="15.8" r="3.6" />
+            <circle cx="11" cy="15.8" r=".9" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Engine Layout</dt>
+            <dd id="spec-engine">1103 cc V4</dd>
+          </dl>
+        </li>
+        <li class="spec-item">
+          <svg class="spec-icon" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.4 12.2V5.6A3.6 3.6 0 0 1 9 2h2a3.6 3.6 0 0 1 3.6 3.6v6.6" />
+            <path d="M5.4 12.2h9.2l2 3.2a1.5 1.5 0 0 1-1.3 2.3H4.7a1.5 1.5 0 0 1-1.3-2.3zM7.4 17.7v2.6M12.6 17.7v2.6" />
+          </svg>
+          <dl class="spec-text">
+            <dt>Seat Capacity</dt>
+            <dd id="spec-seats">2 seats</dd>
+          </dl>
+        </li>
+      </ul>
+    </section>
+
+    <p class="sr-only" aria-live="polite" id="live-status"></p>
+  </main>
+
+  <!-- Menu Drawer -->
+  <div class="overlay" id="menu-drawer" role="dialog" aria-modal="true" aria-labelledby="menu-drawer-title" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <aside class="drawer-sheet">
+      <div class="drawer-top">
+        <p class="sheet-brand" id="menu-drawer-title">HalvenMotos<sup>®</sup></p>
+        <button type="button" class="icon-close" data-close-overlay aria-label="Close menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div>
+          <p class="drawer-label">01. Production Motorcycles</p>
+          <ul class="edition-list" id="menu-edition-list"></ul>
+        </div>
+        <div>
+          <p class="drawer-label">02. Specifications &amp; Arrangements</p>
+          <div class="nav-links">
+            <button type="button" class="nav-link-btn" id="menu-open-detail">
+              <span>Motorcycle Details &amp; Modes</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="nav-link-btn" id="menu-open-specs">
+              <span>Full Technical Specifications</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="nav-link-btn" id="menu-open-contact">
+              <span>Arrange Viewing or Test Ride</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="nav-link-btn" id="menu-open-manage">
+              <span>Manage Existing Arrangement</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <p>HalvenMotos Engineering &amp; Design</p>
+        <p>Munich · Milan · Zurich · Tokyo</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Full Technical Specifications Page -->
+  <div class="overlay" id="specs-page" role="dialog" aria-modal="true" aria-labelledby="specs-page-title" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="page-sheet">
+      <div class="page-topbar">
+        <div class="page-topbar-inner">
+          <p class="sheet-brand">HalvenMotos<sup>®</sup></p>
+          <div class="topbar-actions">
+            <button type="button" class="btn-primary" id="specs-to-contact">Arrange Viewing</button>
+            <button type="button" class="btn-secondary" data-close-overlay>Back to Showcase</button>
+          </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true"></div>
+      </div>
+      <div class="page-container">
+        <div class="page-hero-head">
+          <div>
+            <p class="page-kicker" id="specs-model-kicker">2025 Ducati · Superbike</p>
+            <h2 class="page-title" id="specs-page-title">Ducati Panigale V4 S Technical Specifications</h2>
+            <p class="page-subtitle" id="specs-page-subtitle">Borgo Panigale flagship superbike built around the 1,103 cc Desmosedici Stradale 90° V4, Öhlins Smart EC 3.0 electronic suspension, and double-sided hollow swingarm.</p>
+          </div>
+          <div class="paint-switcher" id="specs-paint-switcher" role="group" aria-label="Select motorcycle model"></div>
+        </div>
+
+        <dl class="kpi-strip" id="specs-kpis">
+          <div class="kpi-cell" data-scroll-reveal><dt>Powertrain</dt><dd id="kpi-engine">1103 cc V4</dd></div>
+          <div class="kpi-cell" data-scroll-reveal><dt>Peak Output</dt><dd id="kpi-power">216 hp</dd></div>
+          <div class="kpi-cell" data-scroll-reveal><dt>Top Speed</dt><dd id="kpi-speed">299 km/h</dd></div>
+          <div class="kpi-cell" data-scroll-reveal><dt>0–100 km/h</dt><dd id="kpi-accel">2.9 seconds</dd></div>
+          <div class="kpi-cell" data-scroll-reveal><dt>Range</dt><dd id="kpi-range">270 km</dd></div>
+        </dl>
+
+        <div class="specs-sections" id="specs-sections"></div>
+
+        <div class="cta-band" data-scroll-reveal>
+          <div>
+            <h3 id="specs-cta-title">Experience the 2025 Ducati Panigale V4 S in Person</h3>
+            <p>Private studio inspections and closed-circuit test rides are arranged individually across Munich, Milan, Zurich, and Tokyo.</p>
+          </div>
+          <button type="button" class="btn-primary" id="specs-bottom-contact">Arrange Private Viewing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact & Arrangement Page -->
+  <div class="overlay" id="contact-page" role="dialog" aria-modal="true" aria-labelledby="contact-page-title" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="page-sheet">
+      <div class="page-topbar">
+        <div class="page-topbar-inner">
+          <p class="sheet-brand">HalvenMotos<sup>®</sup></p>
+          <div class="topbar-actions">
+            <button type="button" class="btn-secondary" id="contact-to-specs">View Full Specs</button>
+            <button type="button" class="btn-secondary" data-close-overlay>Back to Showcase</button>
+          </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true"></div>
+      </div>
+      <div class="page-container">
+        <div class="page-hero-head">
+          <div>
+            <p class="page-kicker">HalvenMotos Private Concierge</p>
+            <h2 class="page-title" id="contact-page-title">Arrange a Private Viewing or Test Ride</h2>
+            <p class="page-subtitle">Schedule a new studio appointment with live slot availability, or manage an existing reservation using your reference code.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Arrangement mode">
+            <button type="button" class="seg-btn" id="tab-arr-new" aria-pressed="true">New Arrangement</button>
+            <button type="button" class="seg-btn" id="tab-arr-manage" aria-pressed="false">Manage Arrangement</button>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <div class="summary-card" data-scroll-reveal>
+            <div class="selected-finish-bar">
+              <span class="swatch" id="contact-finish-swatch"></span>
+              <div>
+                <p class="edition-name" id="contact-finish-name">Ducati Panigale V4 S · Ducati Red</p>
+                <p class="edition-code">Superbike · 1103 cc V4 · 216 hp</p>
+              </div>
+            </div>
+            <ul class="studio-list">
+              <li><span class="studio-city">Munich Flagship</span><span class="studio-addr">Maximilianstrasse 42</span></li>
+              <li><span class="studio-city">Milan Design Atelier</span><span class="studio-addr">Via Solferino 18</span></li>
+              <li><span class="studio-city">Zurich Showroom</span><span class="studio-addr">Talstrasse 65</span></li>
+              <li><span class="studio-city">Tokyo Aoyama Lounge</span><span class="studio-addr">Minami-Aoyama 5-7</span></li>
+            </ul>
+            <p class="availability-caption" id="availability-note">Loading live studio session availability...</p>
+          </div>
+
+          <!-- New Arrangement Panel -->
+          <div id="arr-new-panel">
+            <form class="inquiry-form" id="inquiry-form" novalidate>
+              <div class="field">
+                <label>Inquiry Type</label>
+                <div class="segmented" role="group" aria-label="Inquiry Type" id="inquiry-type-group">
+                  <button type="button" class="seg-btn" data-type="Private Viewing" aria-pressed="true">Private Viewing</button>
+                  <button type="button" class="seg-btn" data-type="Track Test Ride" aria-pressed="false">Track Test Ride</button>
+                  <button type="button" class="seg-btn" data-type="Build Allocation" aria-pressed="false">Build Allocation</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="inq-name">Full Name</label>
+                  <input id="inq-name" name="name" type="text" autocomplete="name" placeholder="Elena Lindqvist" required />
+                  <span class="field-error" id="err-name" hidden></span>
+                </div>
+                <div class="field">
+                  <label for="inq-email">Email Address</label>
+                  <input id="inq-email" name="email" type="email" autocomplete="email" placeholder="elena@example.com" required />
+                  <span class="field-error" id="err-email" hidden></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="inq-finish">Preferred Motorcycle &amp; Finish</label>
+                  <select id="inq-finish" name="finish">
+                    <option value="0">2025 Ducati Panigale V4 S · Ducati Red</option>
+                    <option value="1">2025 Yamaha MT-09 SP · Liquid Metal / Raven</option>
+                    <option value="2">2025 Triumph Scrambler 1200 XE · Phantom / Copper</option>
+                    <option value="3">2025 BMW R 1300 GS · Aurelius Green</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inq-studio">Preferred Studio</label>
+                  <select id="inq-studio" name="studio">
+                    <option value="Munich Flagship">Munich Flagship</option>
+                    <option value="Milan Design Atelier">Milan Design Atelier</option>
+                    <option value="Zurich Showroom">Zurich Showroom</option>
+                    <option value="Tokyo Aoyama Lounge">Tokyo Aoyama Lounge</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="inq-date">Preferred Session Date</label>
+                <select id="inq-date" name="preferredDate"></select>
+              </div>
+
+              <div class="field">
+                <label for="inq-notes">Rider Notes (optional)</label>
+                <textarea id="inq-notes" name="notes" rows="3" placeholder="Preferred time window, circuit experience, or bespoke specification questions."></textarea>
+              </div>
+
+              <span class="field-error" id="err-server" hidden></span>
+
+              <div class="form-submit-row">
+                <span class="form-note">Saved instantly · Reference code issued immediately</span>
+                <button type="submit" class="btn-primary" id="inq-submit-btn">Confirm Arrangement</button>
+              </div>
+            </form>
+
+            <div class="confirm-box" id="inquiry-confirm" hidden>
+              <h3>Arrangement Confirmed</h3>
+              <p>Your appointment has been recorded. Keep your reference code to reschedule or modify your session at any time.</p>
+              <dl class="confirm-meta">
+                <div><dt>Reference</dt><dd id="conf-ref"></dd></div>
+                <div><dt>Status</dt><dd id="conf-status"></dd></div>
+                <div><dt>Request Type</dt><dd id="conf-type"></dd></div>
+                <div><dt>Paint Edition</dt><dd id="conf-finish"></dd></div>
+                <div><dt>Studio</dt><dd id="conf-studio"></dd></div>
+                <div><dt>Session Date</dt><dd id="conf-date"></dd></div>
+                <div><dt>Contact</dt><dd id="conf-email"></dd></div>
+              </dl>
+              <div class="topbar-actions">
+                <button type="button" class="btn-primary" id="conf-done">Return to Showcase</button>
+                <button type="button" class="btn-secondary" id="conf-new">New Arrangement</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manage Arrangement Panel -->
+          <div id="arr-manage-panel" hidden>
+            <form class="inquiry-form" id="lookup-form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="lookup-ref">Reference Code</label>
+                  <input id="lookup-ref" type="text" placeholder="HM-123456" required />
+                </div>
+                <div class="field">
+                  <label for="lookup-email">Email Address</label>
+                  <input id="lookup-email" type="email" placeholder="elena@example.com" required />
+                </div>
+              </div>
+              <span class="field-error" id="lookup-error" hidden></span>
+              <div class="form-submit-row">
+                <span class="form-note">Verify both reference code and email to access your booking</span>
+                <button type="submit" class="btn-primary">Find Arrangement</button>
+              </div>
+            </form>
+
+            <div class="confirm-box" id="lookup-result" style="margin-top:20px" hidden>
+              <h3>Scheduled Arrangement</h3>
+              <dl class="confirm-meta">
+                <div><dt>Reference</dt><dd id="res-ref"></dd></div>
+                <div><dt>Status</dt><dd id="res-status"></dd></div>
+                <div><dt>Request Type</dt><dd id="res-type"></dd></div>
+                <div><dt>Paint Edition</dt><dd id="res-finish"></dd></div>
+                <div><dt>Studio</dt><dd id="res-studio"></dd></div>
+                <div><dt>Session Date</dt><dd id="res-date"></dd></div>
+                <div><dt>Guest</dt><dd id="res-name"></dd></div>
+              </dl>
+
+              <div class="manage-actions">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="resched-studio">Studio</label>
+                    <select id="resched-studio">
+                      <option value="Munich Flagship">Munich Flagship</option>
+                      <option value="Milan Design Atelier">Milan Design Atelier</option>
+                      <option value="Zurich Showroom">Zurich Showroom</option>
+                      <option value="Tokyo Aoyama Lounge">Tokyo Aoyama Lounge</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="resched-date">New Session Date</label>
+                    <select id="resched-date"></select>
+                  </div>
+                </div>
+                <div class="topbar-actions">
+                  <button type="button" class="btn-primary" id="resched-btn">Save New Date</button>
+                  <button type="button" class="btn-secondary" id="cancel-arr-btn">Cancel Arrangement</button>
+                </div>
+                <p class="feedback-note" id="manage-feedback" hidden></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-Motorcycle Detail Page -->
+  <div class="overlay" id="moto-detail-page" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="overlay-backdrop" data-close-detail></div>
+    <div class="page-sheet detail-sheet">
+      <div class="detail-bg-layer" id="detail-bg-layer" aria-hidden="true"></div>
+
+      <header class="page-topbar detail-topbar" id="detail-topbar">
+        <div class="detail-topbar-inner">
+          <p class="sheet-brand">HalvenMotos<sup>®</sup></p>
+          <nav class="detail-model-nav" id="detail-model-nav" aria-label="Switch motorcycle"></nav>
+          <div class="topbar-actions">
+            <button type="button" class="btn-primary" id="detail-to-contact">Arrange Viewing</button>
+            <button type="button" class="btn-secondary detail-close-btn" data-close-detail>Back to Showcase</button>
+          </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true"></div>
+      </header>
+
+      <section class="detail-hero-stage" id="detail-hero-stage">
+        <div class="detail-stage-wash" id="detail-stage-wash" aria-hidden="true"></div>
+        <div class="detail-hero-inner">
+          <div class="detail-hero-copy" id="detail-hero-copy">
+            <p class="detail-kicker" id="detail-kicker">2025 Ducati · Superbike · Borgo Panigale, Italy</p>
+            <h2 class="detail-title" id="detail-title">Ducati Panigale V4 S</h2>
+            <p class="detail-paint-line">
+              <span class="detail-paint-dot" id="detail-paint-swatch" aria-hidden="true"></span>
+              <span id="detail-paint-price">Ducati Red · From $33,895 MSRP</span>
+            </p>
+            <p class="detail-summary" id="detail-summary"></p>
+            <div class="detail-hero-actions">
+              <button type="button" class="detail-hero-cta" id="detail-bottom-contact">Arrange Private Viewing</button>
+              <button type="button" class="detail-hero-ghost" id="detail-to-specs">Full Technical Sheet</button>
+            </div>
+          </div>
+
+          <div class="detail-visual-wrap">
+            <canvas class="detail-bike-canvas" id="detail-bike-canvas" width="2048" height="1024" aria-label="Motorcycle studio profile"></canvas>
+            <img class="detail-bike-fallback" id="detail-bike-fallback" hidden referrerPolicy="no-referrer" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <div class="page-container detail-below" id="detail-below">
+        <dl class="kpi-strip detail-kpi-strip" id="detail-kpi-strip">
+          <div class="kpi-cell"><dt>Engine Layout</dt><dd id="detail-kpi-engine">1103 cc V4</dd></div>
+          <div class="kpi-cell"><dt>Peak Power</dt><dd id="detail-kpi-power">216 hp</dd></div>
+          <div class="kpi-cell"><dt>Peak Torque</dt><dd id="detail-kpi-torque">120.9 Nm</dd></div>
+          <div class="kpi-cell"><dt>Weight</dt><dd id="detail-kpi-weight">187 kg</dd></div>
+          <div class="kpi-cell"><dt>Seat Height</dt><dd id="detail-kpi-seat">850 mm</dd></div>
+        </dl>
+
+        <section class="detail-section" data-scroll-reveal>
+          <div class="detail-section-head">
+            <p class="detail-section-kicker">01. Engineering Architecture</p>
+            <h3 class="detail-section-title">Mechanical Highlights</h3>
+          </div>
+          <div class="detail-highlights-grid" id="detail-highlights"></div>
+        </section>
+
+        <section class="detail-section" data-scroll-reveal>
+          <div class="detail-section-head detail-section-split">
+            <div>
+              <p class="detail-section-kicker">02. Rider Electronics</p>
+              <h3 class="detail-section-title">Factory Ride Modes</h3>
+            </div>
+            <div class="segmented" id="detail-mode-tabs" role="group" aria-label="Select ride mode"></div>
+          </div>
+          <div class="detail-mode-panel">
+            <p class="detail-mode-summary" id="detail-mode-summary"></p>
+            <dl class="detail-mode-specs">
+              <div class="detail-mode-cell"><dt>Throttle Response</dt><dd id="detail-mode-throttle"></dd></div>
+              <div class="detail-mode-cell"><dt>Traction Control</dt><dd id="detail-mode-traction"></dd></div>
+              <div class="detail-mode-cell"><dt>ABS Intervention</dt><dd id="detail-mode-abs"></dd></div>
+              <div class="detail-mode-cell"><dt>Suspension Map</dt><dd id="detail-mode-suspension"></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="detail-section" data-scroll-reveal>
+          <div class="detail-section-head">
+            <p class="detail-section-kicker">03. Proportions &amp; Performance</p>
+            <h3 class="detail-section-title">Chassis Telemetry</h3>
+          </div>
+          <dl class="detail-geo-strip">
+            <div class="kpi-cell"><dt>Wheelbase</dt><dd id="detail-geo-wheelbase"></dd></div>
+            <div class="kpi-cell"><dt>Seat Height</dt><dd id="detail-geo-seat"></dd></div>
+            <div class="kpi-cell"><dt>Tank Range</dt><dd id="detail-geo-range"></dd></div>
+            <div class="kpi-cell"><dt>Top Speed</dt><dd id="detail-geo-topspeed"></dd></div>
+          </dl>
+        </section>
+
+        <div class="cta-band" data-scroll-reveal>
+          <div>
+            <h3 id="detail-cta-title">Book the 2025 Ducati Panigale V4 S for a Private Studio Session</h3>
+            <p>Inspect paint finish, ergonomics, and chassis geometry in person across Munich, Milan, Zurich, and Tokyo.</p>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn-secondary" id="detail-bottom-specs">Compare Technical Specs</button>
+            <button type="button" class="btn-primary" id="detail-bottom-contact">Arrange Viewing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
